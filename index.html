@@ -5,461 +5,675 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TypeTribe — Discover Your Type. Decode Others.</title>
     <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --purple: #7c6fe0;
+        --purple-dark: #5b4fcf;
+        --purple-soft: #ede9ff;
+        --purple-xsoft: #f7f5ff;
+        --ink: #1c1933;
+        --ink-mid: #4a4468;
+        --ink-light: #8c87a8;
+        --white: #ffffff;
+        --green-bg: #e8f5db;
+        --green-fg: #3b6e0f;
+        --green-mid: #5d9c24;
+        --yellow-bg: #fef4de;
+        --yellow-fg: #7a4e00;
+        --yellow-mid: #c17f00;
+        --red-bg: #fdecea;
+        --red-fg: #991c1c;
+        --red-mid: #d94040;
+        --border: #e5e0f9;
+        --shadow: 0 4px 24px rgba(100,80,220,0.10);
+        --radius: 18px;
+        --radius-sm: 12px;
+        --radius-xs: 8px;
       }
+
+      html { scroll-behavior: smooth; }
+
       body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #f5f4ff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+        background: linear-gradient(160deg, #f0edff 0%, #faf9ff 60%, #fff 100%);
         min-height: 100vh;
         display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 2rem 1rem;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 0 3rem 0;
       }
-      .app {
+
+      .header {
         width: 100%;
-        max-width: 480px;
-      }
-      .screen {
-        display: none;
-      }
-      .screen.active {
-        display: block;
-      }
-      .logo {
         text-align: center;
-        padding: 1.5rem 0 1.5rem;
+        padding: 2.25rem 1rem 1.75rem;
+        position: relative;
       }
-      .logo h1 {
-        font-size: 32px;
-        font-weight: 600;
-        color: #3c3489;
+      .header-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+      .logo-icon {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(135deg, var(--purple) 0%, #a78bfa 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 4px 12px rgba(124,111,224,0.35);
+      }
+      .logo-text {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--ink);
         letter-spacing: -0.5px;
       }
-      .logo p {
-        font-size: 14px;
-        color: #888;
+      .logo-text span { color: var(--purple); }
+      .header-tagline {
+        font-size: 13px;
+        color: var(--ink-light);
         margin-top: 6px;
+        letter-spacing: 0.1px;
       }
+
+      .app { width: 100%; max-width: 480px; padding: 0 1rem; }
+
+      .screen {
+        display: none;
+        animation: fadeSlideUp 0.35s cubic-bezier(.22,.68,0,1.2) forwards;
+      }
+      .screen.active { display: block; }
+
+      @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
       .card {
-        background: #fff;
-        border-radius: 16px;
-        border: 1px solid #ebe9ff;
-        padding: 1.5rem;
+        background: var(--white);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        padding: 1.75rem;
         margin-bottom: 1rem;
-        box-shadow: 0 2px 12px rgba(127, 119, 221, 0.08);
+        box-shadow: var(--shadow);
       }
-      .progress {
-        display: flex;
-        gap: 6px;
+
+      .welcome-hero {
+        text-align: center;
         margin-bottom: 1.5rem;
       }
-      .progress-dot {
-        flex: 1;
-        height: 4px;
-        border-radius: 2px;
-        background: #ebe9ff;
+      .welcome-hero .hero-emoji {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 0.75rem;
+        line-height: 1;
       }
-      .progress-dot.active {
-        background: #7f77dd;
-      }
-      .progress-dot.done {
-        background: #afa9ec;
-      }
-      .question-num {
-        font-size: 12px;
-        color: #aaa;
+      .welcome-hero h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--ink);
         margin-bottom: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: -0.3px;
       }
-      .question-text {
-        font-size: 18px;
-        font-weight: 600;
-        color: #1a1a2e;
-        margin-bottom: 1.25rem;
-        line-height: 1.4;
+      .welcome-hero p {
+        font-size: 14px;
+        color: var(--ink-light);
+        line-height: 1.7;
       }
-      .options {
+
+      .steps-grid {
         display: flex;
         flex-direction: column;
         gap: 10px;
+        margin: 1.25rem 0 1.5rem;
       }
-      .option-btn {
-        background: #fff;
-        border: 1.5px solid #ebe9ff;
-        border-radius: 10px;
-        padding: 13px 16px;
-        font-size: 14px;
-        color: #333;
-        cursor: pointer;
-        text-align: left;
-        transition: all 0.15s;
+      .step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--purple-xsoft);
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        color: var(--ink-mid);
+        line-height: 1.5;
       }
-      .option-btn:hover {
-        background: #f5f4ff;
-        border-color: #7f77dd;
-        color: #3c3489;
+      .step-num {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        background: var(--purple);
+        color: #fff;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
-      .api-section {
-        margin-bottom: 1.25rem;
+
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 1.25rem 0;
       }
-      .api-section label {
-        font-size: 13px;
-        color: #666;
+
+      .field { margin-bottom: 1rem; }
+      .field label {
         display: block;
-        margin-bottom: 6px;
-        font-weight: 500;
-      }
-      .api-section input {
-        width: 100%;
-        padding: 11px 14px;
-        border: 1.5px solid #ebe9ff;
-        border-radius: 10px;
         font-size: 13px;
-        font-family: monospace;
-        background: #fafafa;
-        color: #333;
-        outline: none;
-        transition: border 0.15s;
+        font-weight: 600;
+        color: var(--ink-mid);
+        margin-bottom: 6px;
+        letter-spacing: 0.1px;
       }
-      .api-section input:focus {
-        border-color: #7f77dd;
+      .field input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-xs);
+        font-size: 13px;
+        font-family: "SF Mono", "Fira Mono", monospace;
+        background: var(--purple-xsoft);
+        color: var(--ink);
+        outline: none;
+        transition: border-color 0.18s, background 0.18s;
+      }
+      .field input:focus {
+        border-color: var(--purple);
         background: #fff;
       }
-      .hint {
+      .field-hint {
         font-size: 12px;
-        color: #aaa;
+        color: var(--ink-light);
         line-height: 1.6;
-        margin-top: 4px;
+        margin-top: 5px;
       }
+      .field-hint a { color: var(--purple); text-decoration: none; }
+      .field-hint a:hover { text-decoration: underline; }
+
       .btn-primary {
         width: 100%;
-        padding: 14px;
-        background: #7f77dd;
+        padding: 15px;
+        background: linear-gradient(135deg, var(--purple) 0%, #a78bfa 100%);
         border: none;
-        border-radius: 10px;
+        border-radius: var(--radius-sm);
         color: #fff;
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
-        margin-top: 1rem;
-        transition: all 0.15s;
-        letter-spacing: 0.2px;
+        letter-spacing: 0.1px;
+        box-shadow: 0 4px 14px rgba(124,111,224,0.38);
+        transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        margin-top: 0.5rem;
       }
       .btn-primary:hover {
-        background: #6c64cc;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(124,111,224,0.45);
       }
-      .btn-primary:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
+      .btn-primary:active { transform: translateY(0); }
+      .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
       .btn-secondary {
         width: 100%;
-        padding: 12px;
+        padding: 13px;
         background: transparent;
-        border: 1.5px solid #ebe9ff;
-        border-radius: 10px;
-        color: #666;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--ink-mid);
         font-size: 14px;
+        font-weight: 500;
         cursor: pointer;
         margin-top: 8px;
-        transition: all 0.15s;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
       }
       .btn-secondary:hover {
-        border-color: #7f77dd;
-        color: #3c3489;
+        border-color: var(--purple);
+        color: var(--purple-dark);
+        background: var(--purple-xsoft);
       }
-      .result-type {
-        text-align: center;
-        padding: 1.5rem;
-        background: #f5f4ff;
-        border-radius: 12px;
-        margin-bottom: 1rem;
+
+      .progress-wrap { margin-bottom: 1.5rem; }
+      .progress-track {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 8px;
       }
-      .type-badge {
-        font-size: 40px;
-        font-weight: 700;
-        color: #3c3489;
-        letter-spacing: 3px;
+      .progress-seg {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--purple-soft);
+        transition: background 0.3s;
       }
-      .type-name {
-        font-size: 16px;
-        color: #7f77dd;
-        margin-top: 4px;
+      .progress-seg.done { background: var(--purple); opacity: 0.55; }
+      .progress-seg.active { background: var(--purple); }
+      .progress-label {
+        font-size: 12px;
+        color: var(--ink-light);
+        letter-spacing: 0.3px;
         font-weight: 500;
       }
-      .result-desc {
-        font-size: 14px;
-        color: #555;
-        line-height: 1.75;
+
+      .q-screen-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--purple);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
+      .q-screen-title::before {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--purple);
+      }
+      .question-text {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 1.35rem;
+        line-height: 1.45;
+        letter-spacing: -0.2px;
+      }
+      .options { display: flex; flex-direction: column; gap: 10px; }
+      .option-btn {
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        font-size: 14px;
+        color: var(--ink-mid);
+        cursor: pointer;
+        text-align: left;
+        line-height: 1.5;
+        transition: all 0.17s;
+        font-family: inherit;
+        position: relative;
+        overflow: hidden;
+      }
+      .option-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, var(--purple-soft) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.17s;
+      }
+      .option-btn:hover {
+        border-color: var(--purple);
+        color: var(--ink);
+        transform: translateX(3px);
+      }
+      .option-btn:hover::before { opacity: 1; }
+      .option-btn span { position: relative; }
+
+      .section-label {
+        font-size: 11px;
+        color: var(--ink-light);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      .type-hero {
+        text-align: center;
+        padding: 1.75rem 1rem;
+        background: linear-gradient(135deg, var(--purple-xsoft) 0%, #ede9ff 100%);
+        border-radius: var(--radius-sm);
+        margin-bottom: 1.25rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .type-hero::before {
+        content: '';
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        background: radial-gradient(circle, rgba(167,139,250,0.25) 0%, transparent 70%);
+        top: -20px;
+        right: -20px;
+        pointer-events: none;
+      }
+      .type-code {
+        font-size: 48px;
+        font-weight: 800;
+        color: var(--purple-dark);
+        letter-spacing: 6px;
+        line-height: 1;
+        margin-bottom: 6px;
+      }
+      .type-nickname {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--purple);
+        margin-bottom: 0;
+      }
+
+      .type-desc {
+        font-size: 14px;
+        color: var(--ink-mid);
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+      }
+
+      .decode-header { margin-bottom: 1rem; }
+      .decode-header h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 6px;
+        letter-spacing: -0.2px;
+      }
+      .decode-header p {
+        font-size: 13.5px;
+        color: var(--ink-light);
+        line-height: 1.65;
+      }
+
       textarea {
         width: 100%;
-        min-height: 120px;
-        padding: 12px 14px;
-        border: 1.5px solid #ebe9ff;
-        border-radius: 10px;
+        min-height: 110px;
+        padding: 13px 15px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
         font-size: 14px;
         font-family: inherit;
-        color: #333;
-        background: #fafafa;
+        color: var(--ink);
+        background: var(--purple-xsoft);
         resize: vertical;
-        line-height: 1.6;
+        line-height: 1.65;
         outline: none;
-        transition: border 0.15s;
+        transition: border-color 0.18s, background 0.18s;
       }
       textarea:focus {
-        border-color: #7f77dd;
+        border-color: var(--purple);
         background: #fff;
       }
-      .followup-box {
-        background: #f5f4ff;
-        border-left: 3px solid #7f77dd;
-        border-radius: 0 10px 10px 0;
-        padding: 12px 16px;
-        margin-bottom: 10px;
-        font-size: 14px;
-        color: #3c3489;
-        line-height: 1.6;
-      }
-      .vibe-meter {
-        text-align: center;
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin-bottom: 1rem;
-      }
-      .vibe-high {
-        background: #eaf3de;
-      }
-      .vibe-medium {
-        background: #faeeda;
-      }
-      .vibe-low {
-        background: #fcebeb;
-      }
-      .vibe-score {
-        font-size: 24px;
+
+      .followup-block { margin-top: 1.25rem; }
+      .followup-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(90deg, var(--purple-soft) 0%, #ede9ff 100%);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11px;
         font-weight: 700;
+        color: var(--purple);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
       }
-      .vibe-high .vibe-score {
-        color: #3b6d11;
+      .followup-q {
+        background: var(--purple-xsoft);
+        border-left: 3px solid var(--purple);
+        border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+        padding: 13px 16px;
+        font-size: 14.5px;
+        color: var(--ink);
+        font-weight: 600;
+        line-height: 1.55;
+        margin-bottom: 10px;
       }
-      .vibe-medium .vibe-score {
-        color: #854f0b;
+      .followup-answer { min-height: 80px !important; }
+
+      .loading-box {
+        display: none;
+        text-align: center;
+        padding: 2.5rem 1rem;
       }
-      .vibe-low .vibe-score {
-        color: #a32d2d;
+      .spinner-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        background: var(--purple-soft);
+        border-radius: 50%;
+        margin-bottom: 12px;
       }
-      .vibe-sublabel {
+      .spinner {
+        width: 24px;
+        height: 24px;
+        border: 2.5px solid var(--purple-soft);
+        border-top-color: var(--purple);
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .loading-text {
+        font-size: 14px;
+        color: var(--ink-light);
+        font-weight: 500;
+      }
+      .loading-subtext {
+        font-size: 12px;
+        color: var(--ink-light);
+        margin-top: 4px;
+        opacity: 0.7;
+      }
+
+      .error-box {
+        background: var(--red-bg);
+        border-radius: var(--radius-xs);
+        padding: 12px 15px;
         font-size: 13px;
-        margin-top: 5px;
+        color: var(--red-fg);
+        margin-top: 10px;
+        line-height: 1.55;
+        display: none;
+        border-left: 3px solid var(--red-mid);
       }
-      .vibe-high .vibe-sublabel {
-        color: #639922;
-      }
-      .vibe-medium .vibe-sublabel {
-        color: #ba7517;
-      }
-      .vibe-low .vibe-sublabel {
-        color: #e24b4a;
-      }
+
       .types-row {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 1rem;
+        gap: 10px;
+        margin-bottom: 1.25rem;
       }
       .type-pill {
         flex: 1;
         text-align: center;
-        background: #f5f4ff;
-        border-radius: 10px;
-        padding: 14px;
+        padding: 16px 12px;
+        background: var(--purple-xsoft);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
       }
-      .type-pill .pill-label {
-        font-size: 11px;
-        color: #7f77dd;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        font-weight: 600;
-      }
-      .type-pill .pill-value {
-        font-size: 22px;
+      .pill-label {
+        font-size: 10px;
         font-weight: 700;
-        color: #3c3489;
-        margin-top: 4px;
-      }
-      .vs-text {
-        font-size: 16px;
-        color: #aaa;
-        font-weight: 600;
-      }
-      .section-label {
-        font-size: 11px;
-        color: #aaa;
+        color: var(--purple);
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 8px;
-        font-weight: 600;
+        letter-spacing: 0.8px;
+        margin-bottom: 5px;
       }
-      .why-section {
+      .pill-value {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--purple-dark);
+        letter-spacing: 2px;
+        line-height: 1;
+      }
+      .vs-badge {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-light);
+        background: var(--purple-soft);
+        padding: 6px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+
+      .vibe-meter {
+        border-radius: var(--radius-sm);
+        padding: 1.5rem;
+        text-align: center;
         margin-bottom: 1.25rem;
+        position: relative;
+        overflow: hidden;
       }
-      .advice-item {
+      .vibe-high { background: var(--green-bg); }
+      .vibe-medium { background: var(--yellow-bg); }
+      .vibe-low { background: var(--red-bg); }
+
+      .vibe-emoji { font-size: 32px; margin-bottom: 8px; display: block; }
+      .vibe-score {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+      }
+      .vibe-high .vibe-score { color: var(--green-fg); }
+      .vibe-medium .vibe-score { color: var(--yellow-fg); }
+      .vibe-low .vibe-score { color: var(--red-fg); }
+      .vibe-sublabel { font-size: 13px; margin-top: 5px; }
+      .vibe-high .vibe-sublabel { color: var(--green-mid); }
+      .vibe-medium .vibe-sublabel { color: var(--yellow-mid); }
+      .vibe-low .vibe-sublabel { color: var(--red-mid); }
+
+      .why-section { margin-bottom: 1.25rem; }
+      .why-lines { display: flex; flex-direction: column; gap: 8px; }
+      .why-line {
         display: flex;
+        align-items: flex-start;
         gap: 10px;
-        margin-bottom: 10px;
-        font-size: 14px;
-        color: #444;
+        font-size: 13.5px;
+        color: var(--ink-mid);
+        line-height: 1.65;
+      }
+      .why-dot {
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+        border-radius: 50%;
+        background: var(--purple);
+        margin-top: 8px;
+      }
+
+      .tips-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+      .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 15px;
+        background: var(--purple-xsoft);
+        border-radius: var(--radius-xs);
+        font-size: 13.5px;
+        color: var(--ink-mid);
         line-height: 1.6;
+        border-left: 3px solid var(--purple);
       }
-      .advice-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #7f77dd;
-        margin-top: 7px;
-        flex-shrink: 0;
-      }
-      .loading {
-        text-align: center;
-        padding: 2rem;
-        color: #aaa;
-        font-size: 14px;
-      }
-      .spinner {
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        border: 2px solid #ebe9ff;
-        border-top-color: #7f77dd;
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-        margin-bottom: 8px;
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      .error-box {
-        background: #fcebeb;
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-size: 13px;
-        color: #a32d2d;
-        margin-top: 10px;
-        line-height: 1.5;
-      }
-      .welcome-emoji {
-        font-size: 40px;
-        text-align: center;
-        margin-bottom: 1rem;
-      }
-      .welcome-title {
-        font-size: 20px;
-        font-weight: 600;
-        color: #1a1a2e;
-        margin-bottom: 8px;
-      }
-      .welcome-desc {
-        font-size: 14px;
-        color: #666;
-        line-height: 1.7;
-        margin-bottom: 1.5rem;
-      }
-      .step-list {
-        margin-bottom: 1.5rem;
-      }
-      .step-item {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 10px;
-        font-size: 14px;
-        color: #444;
-      }
-      .step-num {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: #7f77dd;
-        color: #fff;
+      .tip-num {
         font-size: 11px;
         font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
+        color: var(--purple);
+        min-width: 20px;
         margin-top: 1px;
       }
-      hr {
+
+      .lang-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--purple-xsoft);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 3px;
+        margin-top: 10px;
+      }
+      .lang-btn {
+        padding: 5px 13px;
         border: none;
-        border-top: 1px solid #f0efff;
-        margin: 1.25rem 0;
+        border-radius: 16px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        background: transparent;
+        color: var(--ink-light);
+        transition: all 0.18s;
+        font-family: inherit;
+        letter-spacing: 0.2px;
+      }
+      .lang-btn:hover { color: var(--purple); }
+      .lang-btn.active {
+        background: var(--purple);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(124,111,224,0.35);
+      }
+
+      @media (max-width: 400px) {
+        .card { padding: 1.35rem; }
+        .type-code { font-size: 40px; letter-spacing: 4px; }
+        .question-text { font-size: 17px; }
       }
     </style>
   </head>
   <body>
-    <div class="app">
-      <div class="logo">
-        <h1>TypeTribe</h1>
-        <p>discover your type. decode others.</p>
+
+    <div class="header">
+      <div class="header-logo">
+        <div class="logo-icon">🧠</div>
+        <span class="logo-text">Type<span>Tribe</span></span>
       </div>
+      <p class="header-tagline" data-i18n="tagline">discover your type. decode others.</p>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" data-lang="hi" onclick="setLang('hi')">हिं</button>
+        <button class="lang-btn" data-lang="gu" onclick="setLang('gu')">ગુ</button>
+      </div>
+    </div>
+
+    <div class="app">
 
       <!-- Screen 0: Welcome + API Key -->
       <div class="screen active" id="screen-0">
         <div class="card">
-          <div class="welcome-emoji">&#128161;</div>
-          <p class="welcome-title">Welcome to TypeTribe</p>
-          <p class="welcome-desc">
-            Find out your personality type, decode the people around you, and
-            see if your vibes match — powered by AI.
-          </p>
-          <div class="step-list">
-            <div class="step-item">
-              <div class="step-num">1</div>
-              <div>Take a short quiz to find your personality type</div>
-            </div>
-            <div class="step-item">
-              <div class="step-num">2</div>
-              <div>Describe someone you know or recently met</div>
-            </div>
-            <div class="step-item">
-              <div class="step-num">3</div>
-              <div>Get your vibe score + tips on how to deal with them</div>
-            </div>
+          <div class="welcome-hero">
+            <span class="hero-emoji">✨</span>
+            <h2 data-i18n="welcome_title">Welcome to TypeTribe</h2>
+            <p data-i18n="welcome_desc">Find your personality type, decode the people around you, and see if your vibes match — all powered by AI.</p>
           </div>
-          <hr />
-          <div class="api-section">
-            <label>Your Anthropic API Key</label>
-            <input
-              type="password"
-              id="api-key"
-              placeholder="sk-ant-api03-..."
-            />
-            <p class="hint">
-              Get your free key at console.anthropic.com &mdash; needed to power
-              the AI features.
-            </p>
+
+          <div class="steps-grid">
+            <div class="step-item"><div class="step-num">1</div><div data-i18n="step1">Take a short 8-question quiz to discover your MBTI personality type</div></div>
+            <div class="step-item"><div class="step-num">2</div><div data-i18n="step2">Describe someone you recently met or interact with regularly</div></div>
+            <div class="step-item"><div class="step-num">3</div><div data-i18n="step3">Get your Vibe Score + actionable tips for dealing with them</div></div>
           </div>
-          <button class="btn-primary" onclick="startApp()">
-            Start my personality quiz &rsaquo;
-          </button>
-          <div id="key-error" class="error-box" style="display: none">
-            Please enter your Anthropic API key to continue.
+
+          <hr class="divider" />
+
+          <div class="field">
+            <label>Your Gemini API Key (Free)</label>
+            <input type="password" id="api-key" placeholder="AIzaSy..." autocomplete="off" />
+            <p class="field-hint">Get your free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> — no credit card needed.</p>
           </div>
+
+          <button class="btn-primary" data-i18n="start_btn" onclick="startApp()">Start my personality quiz →</button>
+          <div id="key-error" class="error-box" style="display:block;visibility:hidden">placeholder</div>
         </div>
       </div>
 
       <!-- Screen 1: Quiz -->
       <div class="screen" id="screen-1">
         <div class="card">
-          <div class="progress" id="progress-bar"></div>
-          <div class="question-num" id="q-num"></div>
+          <div class="q-screen-title" data-i18n="who_are_you">Who Are You?</div>
+          <div class="progress-wrap">
+            <div class="progress-track" id="progress-track"></div>
+            <div class="progress-label" id="progress-label"></div>
+          </div>
           <div class="question-text" id="q-text"></div>
           <div class="options" id="q-options"></div>
         </div>
@@ -468,405 +682,576 @@
       <!-- Screen 1b: Your Result -->
       <div class="screen" id="screen-1b">
         <div class="card">
-          <div id="result-loading" class="loading">
-            <div class="spinner"></div>
-            <div>Analyzing your personality...</div>
+          <div id="result-loading" class="loading-box" style="display:flex;flex-direction:column;align-items:center">
+            <div class="spinner-wrap"><div class="spinner"></div></div>
+            <div class="loading-text" data-i18n="analyzing">Analyzing your answers...</div>
+            <div class="loading-subtext" data-i18n="analyzing_sub">Reading between the lines ✨</div>
           </div>
-          <div id="result-content" style="display: none">
-            <p class="section-label">your personality type</p>
-            <div class="result-type">
-              <div class="type-badge" id="your-type-badge"></div>
-              <div class="type-name" id="your-type-name"></div>
+          <div id="result-content" style="display:none">
+            <p class="section-label" data-i18n="your_type_label">Your Personality Type</p>
+            <div class="type-hero">
+              <div class="type-code" id="your-type-badge"></div>
+              <div class="type-nickname" id="your-type-name"></div>
             </div>
-            <p class="result-desc" id="your-type-desc"></p>
-            <button class="btn-primary" onclick="goToScreen('screen-2')">
-              now decode someone &rsaquo;
-            </button>
+            <p class="type-desc" id="your-type-desc"></p>
+            <button class="btn-primary" data-i18n="decode_now_btn" onclick="goToScreen('screen-2')">Now decode someone →</button>
           </div>
-          <div id="result-error" class="error-box" style="display: none"></div>
+          <div id="result-error" class="error-box"></div>
         </div>
       </div>
 
-      <!-- Screen 2: Describe Someone -->
+      <!-- Screen 2: Decode Someone -->
       <div class="screen" id="screen-2">
         <div class="card">
-          <p class="section-label">describe someone you met</p>
-          <p
-            style="
-              font-size: 14px;
-              color: #666;
-              margin-bottom: 12px;
-              line-height: 1.7;
-            "
-          >
-            How do they talk? How do they behave? How did your interaction go?
-            Just write naturally.
-          </p>
-          <textarea
-            id="person-desc"
-            placeholder="e.g. She's super confident, always takes charge in meetings, gets impatient when things move slow, doesn't really open up emotionally but is very driven..."
-          ></textarea>
-
-          <div id="followup-area" style="display: none; margin-top: 1rem">
-            <div class="followup-box" id="followup-q"></div>
-            <textarea
-              id="followup-a"
-              placeholder="Your answer..."
-              style="min-height: 80px"
-            ></textarea>
+          <div class="decode-header">
+            <h3 data-i18n="decode_title">Decode Someone 🔍</h3>
+            <p data-i18n="decode_desc">Describe how they act, talk, and behave. Be as specific as you can — the AI will do the rest.</p>
           </div>
 
-          <button
-            class="btn-primary"
-            id="decode-btn"
-            onclick="decodePersonality()"
-          >
-            decode their personality &rsaquo;
-          </button>
-          <div id="decode-loading" class="loading" style="display: none">
-            <div class="spinner"></div>
-            <div id="decode-loading-text">Thinking...</div>
+          <textarea id="person-desc" data-i18n-placeholder="desc_placeholder" placeholder="He always interrupts in conversations, very confident, hates being told what to do, super energetic in groups but goes quiet one-on-one..."></textarea>
+
+          <div id="followup-1-block" class="followup-block" style="display:none">
+            <div class="followup-badge" data-i18n="fq_badge1">💬 Follow-up question 1</div>
+            <div class="followup-q" id="followup-1-q"></div>
+            <textarea class="followup-answer" id="followup-1-a" placeholder="Your answer..."></textarea>
           </div>
-          <div id="decode-error" class="error-box" style="display: none"></div>
+
+          <div id="followup-2-block" class="followup-block" style="display:none">
+            <div class="followup-badge" data-i18n="fq_badge2">💬 Follow-up question 2</div>
+            <div class="followup-q" id="followup-2-q"></div>
+            <textarea class="followup-answer" id="followup-2-a" placeholder="Your answer..."></textarea>
+          </div>
+
+          <button class="btn-primary" id="decode-btn" data-i18n="decode_btn_initial" onclick="decodeStep()" style="margin-top:1rem">Decode their personality →</button>
+
+          <div id="decode-loading" class="loading-box">
+            <div class="spinner-wrap"><div class="spinner"></div></div>
+            <div class="loading-text" id="decode-loading-text">Thinking...</div>
+            <div class="loading-subtext" id="decode-loading-sub"></div>
+          </div>
+
+          <div id="decode-error" class="error-box"></div>
         </div>
       </div>
 
-      <!-- Screen 3: Vibe Check Result -->
+      <!-- Screen 3: Vibe Check -->
       <div class="screen" id="screen-3">
         <div class="card">
+          <p class="section-label" data-i18n="vibe_check_title" style="margin-bottom:1rem">Vibe Check ✨</p>
+
           <div class="types-row">
             <div class="type-pill">
-              <div class="pill-label">you</div>
+              <div class="pill-label" data-i18n="you_label">You</div>
               <div class="pill-value" id="your-type-s3"></div>
             </div>
-            <div class="vs-text">vs</div>
+            <div class="vs-badge">VS</div>
             <div class="type-pill">
-              <div class="pill-label">them</div>
+              <div class="pill-label" data-i18n="them_label">Them</div>
               <div class="pill-value" id="their-type-s3"></div>
             </div>
           </div>
 
           <div class="vibe-meter" id="vibe-meter">
+            <span class="vibe-emoji" id="vibe-emoji"></span>
             <div class="vibe-score" id="vibe-score-text"></div>
             <div class="vibe-sublabel" id="vibe-sublabel-text"></div>
           </div>
 
           <div class="why-section">
-            <p class="section-label">why you click or clash</p>
-            <p class="result-desc" id="why-text"></p>
+            <p class="section-label" data-i18n="why_title">Why you click or clash</p>
+            <div class="why-lines" id="why-lines"></div>
           </div>
 
-          <div style="margin-bottom: 1.25rem">
-            <p class="section-label">how to deal with them</p>
-            <div id="tips-list"></div>
+          <div style="margin-bottom:1.25rem">
+            <p class="section-label" data-i18n="tips_title">How to deal with them</p>
+            <div class="tips-list" id="tips-list"></div>
           </div>
 
-          <button class="btn-primary" onclick="tryAgain()">
-            decode someone else &rsaquo;
-          </button>
-          <button class="btn-secondary" onclick="goToScreen('screen-1b')">
-            see your type again
-          </button>
+          <button class="btn-primary" data-i18n="decode_again" onclick="tryAgain()">Decode someone else →</button>
+          <button class="btn-secondary" data-i18n="see_type" onclick="goToScreen('screen-1b')">See your type again</button>
         </div>
       </div>
+
     </div>
 
     <script>
-      let apiKey = "";
-      let userType = "";
-      let userTypeName = "";
+      const langs = {
+        en: {
+          tagline: 'discover your type. decode others.',
+          welcome_title: 'Welcome to TypeTribe',
+          welcome_desc: 'Find your personality type, decode the people around you, and see if your vibes match — all powered by AI.',
+          step1: 'Take a short 8-question quiz to discover your MBTI personality type',
+          step2: 'Describe someone you recently met or interact with regularly',
+          step3: 'Get your Vibe Score + actionable tips for dealing with them',
+          start_btn: 'Start my personality quiz →',
+          key_error: 'Please paste your Gemini API key to continue.',
+          who_are_you: 'Who Are You?',
+          q_label: 'Question {n} of {total}',
+          analyzing: 'Analyzing your answers...',
+          analyzing_sub: 'Reading between the lines ✨',
+          your_type_label: 'Your Personality Type',
+          decode_now_btn: 'Now decode someone →',
+          decode_title: 'Decode Someone 🔍',
+          decode_desc: 'Describe how they act, talk, and behave. Be as specific as you can — the AI will do the rest.',
+          desc_placeholder: 'He always interrupts in conversations, very confident, hates being told what to do, super energetic in groups but goes quiet one-on-one...',
+          fq_badge1: '💬 Follow-up question 1',
+          fq_badge2: '💬 Follow-up question 2',
+          answer_placeholder: 'Your answer...',
+          reading: 'Reading between the lines...',
+          reading_sub: 'Preparing a follow-up question',
+          digging: 'Digging a little deeper...',
+          digging_sub: 'One more question coming',
+          calculating: 'Calculating your Vibe Score...',
+          almost: 'Almost there ✨',
+          answer_continue: 'Answer & continue →',
+          vibe_btn: 'Get my Vibe Check →',
+          decode_btn_initial: 'Decode their personality →',
+          vibe_check_title: 'Vibe Check ✨',
+          you_label: 'You',
+          them_label: 'Them',
+          why_title: 'Why you click or clash',
+          tips_title: 'How to deal with them',
+          vibe_high_sub: 'You two vibe really well together',
+          vibe_medium_sub: 'You can make it work with some understanding',
+          vibe_low_sub: "You may clash — but here's how to navigate it",
+          decode_again: 'Decode someone else →',
+          see_type: 'See your type again',
+          err_followup: 'Could not generate follow-up. Try again.',
+          err_generic: 'Unknown error. Check your API key and try again.',
+          ai_lang: '',
+          questions: [
+            { q: 'At a party, you usually...', opts: ['Talk to lots of new people all night','Stick close to the friends you came with','Mix of both — depends on the vibe','Observe from the sidelines and take it all in'] },
+            { q: 'When making a big decision, you mostly rely on...', opts: ['Your gut feeling and instincts','Logic, facts, and careful analysis','How it makes you feel emotionally',"What's worked for you in the past"] },
+            { q: 'Your room or workspace is usually...', opts: ['Very organized — everything has its place','A bit messy but you know where things are','Changes depending on your mood','Minimal and clean, always'] },
+            { q: 'When a friend comes to you with a problem, you first...', opts: ['Give them practical steps to fix it','Just listen and make them feel heard','Help them think through it logically','Crack a joke or cheer them up'] },
+            { q: 'You feel most energized after...', opts: ['Spending time with a big group of people','A deep one-on-one conversation','Solving a really challenging problem','Having quiet alone time to recharge'] },
+            { q: 'When something goes wrong, you usually...', opts: ['Analyze what happened and fix it fast','Feel it deeply, but eventually move on','Talk it through with someone you trust','Let it go quickly and keep moving forward'] },
+            { q: 'In a group project, you naturally become...', opts: ['The one who leads and makes decisions','The one who executes and gets things done','The one who keeps everyone connected','The creative one with the big ideas'] },
+            { q: 'You prefer plans that are...', opts: ['Set in stone — you like knowing what is happening','Flexible — you like going with the flow','Loosely structured but adaptable','Completely spontaneous, no plan at all'] }
+          ]
+        },
+        hi: {
+          tagline: 'अपना टाइप खोजें। दूसरों को डीकोड करें।',
+          welcome_title: 'TypeTribe में आपका स्वागत है',
+          welcome_desc: 'अपना पर्सनैलिटी टाइप जानें, आसपास के लोगों को समझें, और देखें आपकी वाइब्स मैच होती हैं या नहीं — AI द्वारा।',
+          step1: 'अपना MBTI पर्सनैलिटी टाइप जानने के लिए 8 सवालों का क्विज़ लें',
+          step2: 'किसी ऐसे व्यक्ति के बारे में बताएं जिनसे आप हाल ही में मिले हों',
+          step3: 'अपना वाइब स्कोर पाएं + उनसे निपटने के टिप्स',
+          start_btn: 'मेरा पर्सनैलिटी क्विज़ शुरू करें →',
+          key_error: 'जारी रखने के लिए कृपया अपनी Gemini API key दर्ज करें।',
+          who_are_you: 'आप कौन हैं?',
+          q_label: 'प्रश्न {n} / {total}',
+          analyzing: 'आपके जवाबों का विश्लेषण हो रहा है...',
+          analyzing_sub: 'गहराई से पढ़ रहे हैं ✨',
+          your_type_label: 'आपका पर्सनैलिटी टाइप',
+          decode_now_btn: 'अब किसी को डीकोड करें →',
+          decode_title: 'किसी को डीकोड करें 🔍',
+          decode_desc: 'वे कैसे बोलते हैं, कैसे व्यवहार करते हैं — सब लिखें। AI बाकी काम करेगी।',
+          desc_placeholder: 'वह बातचीत में हमेशा बाधा डालता है, बहुत आत्मविश्वासी है...',
+          fq_badge1: '💬 फॉलो-अप सवाल 1',
+          fq_badge2: '💬 फॉलो-अप सवाल 2',
+          answer_placeholder: 'आपका जवाब...',
+          reading: 'लाइनों के बीच पढ़ रहे हैं...',
+          reading_sub: 'फॉलो-अप सवाल तैयार हो रहा है',
+          digging: 'थोड़ा और गहरे जा रहे हैं...',
+          digging_sub: 'एक और सवाल आ रहा है',
+          calculating: 'आपका वाइब स्कोर कैलकुलेट हो रहा है...',
+          almost: 'लगभग तैयार ✨',
+          answer_continue: 'जवाब दें और आगे बढ़ें →',
+          vibe_btn: 'मेरा वाइब चेक करें →',
+          decode_btn_initial: 'उनकी पर्सनैलिटी डीकोड करें →',
+          vibe_check_title: 'वाइब चेक ✨',
+          you_label: 'आप',
+          them_label: 'वे',
+          why_title: 'क्यों मिलते हैं या टकराते हैं',
+          tips_title: 'उनसे कैसे निपटें',
+          vibe_high_sub: 'आप दोनों की वाइब्स बहुत अच्छी हैं',
+          vibe_medium_sub: 'थोड़ी समझदारी से काम बन सकता है',
+          vibe_low_sub: 'टकराव हो सकता है — पर यहां है समाधान',
+          decode_again: 'किसी और को डीकोड करें →',
+          see_type: 'अपना टाइप फिर देखें',
+          err_followup: 'फॉलो-अप सवाल नहीं बन सका। दोबारा कोशिश करें।',
+          err_generic: 'कोई त्रुटि हुई। API key जांचें और दोबारा कोशिश करें।',
+          ai_lang: 'IMPORTANT: Write all descriptions, explanations, and tips in Hindi (Devanagari script). Keep JSON keys and MBTI type codes in English.',
+          questions: [
+            { q: 'किसी पार्टी में पहुँचते ही आप क्या करते हैं?', opts: ['नए लोगों से बात करना शुरू — पूरी शाम धमाल','जो दोस्त साथ आए हैं, उन्हीं के साथ घूमते हैं','कभी नए, कभी पुराने — mood देखकर','एक कोने में खड़े होकर सब observe करते हैं'] },
+            { q: 'कोई बड़ा decision लेना हो तो आप सबसे पहले क्या करते हैं?', opts: ['दिल जो कहे — gut feeling पर चलते हैं','facts इकट्ठा करते हैं, सोच-समझकर फैसला','सोचते हैं कि इससे कैसा feel होगा','देखते हैं — पहले क्या काम आया था'] },
+            { q: 'आपका कमरा या workspace आमतौर पर कैसा दिखता है?', opts: ['एकदम settle — हर चीज़ अपनी जगह पर','थोड़ी गड़बड़, पर मुझे पता है क्या कहाँ है','कभी चकाचक, कभी बिखरा — depends on mood','साफ-सुथरा, minimal — ज़रूरत से ज़्यादा सामान नहीं'] },
+            { q: 'कोई दोस्त problem लेकर आए तो आप पहले क्या करते हैं?', opts: ['सीधे solution बताते हैं — यह करो, वो मत करो','चुपचाप सुनते हैं, बिना जज किए','साथ मिलकर logical तरीके से सोचते हैं','मूड हल्का करते हैं — joke, chai, या बस hug'] },
+            { q: 'किस चीज़ के बाद आप सबसे ज़्यादा fresh और energized feel करते हैं?', opts: ['बड़े ग्रुप में हँसी-मज़ाक के बाद','किसी एक से दिल की बात के बाद','कोई tough problem solve करने के बाद','अकेले, शांत time मिलने के बाद'] },
+            { q: 'कुछ गलत हो जाए तो आपकी पहली reaction क्या होती है?', opts: ['तुरंत analyze करते हैं — क्या हुआ, कैसे ठीक होगा','अंदर से बहुत feel करते हैं, धीरे-धीरे निकलते हैं','किसी करीबी से बात करके दिल हल्का करते हैं','ज़्यादा नहीं सोचते — जो हुआ सो हुआ, आगे बढ़ो'] },
+            { q: 'ग्रुप project में आप naturally किस role में fit हो जाते हैं?', opts: ['leader — plan बनाओ, decisions लो','doer — चुपचाप काम करो और deliver करो','connector — सबको साथ जोड़े रखो','ideas person — नए और creative solutions लाओ'] },
+            { q: 'plans के बारे में आपका नज़रिया क्या है?', opts: ['पक्का plan चाहिए — time, place, details सब clear','flexible रहना पसंद — देखते जाएंगे','loose plan ठीक है — ज़रूरत पड़े तो बदल लो','plan? — spontaneous ही असली मज़ा है'] }
+          ]
+        },
+        gu: {
+          tagline: 'તમારો પ્રકાર શોધો. બીજાઓને ડીકોડ કરો.',
+          welcome_title: 'TypeTribe માં આપનું સ્વાગત છે',
+          welcome_desc: 'તમારો પર્સનાલિટી ટાઇપ જાણો, આસપાસના લોકોને સમજો, અને જુઓ તમારી વાઇબ્સ મળે છે કે નહીં — AI દ્વારા.',
+          step1: '8 સવાલોના ક્વિઝ દ્વારા તમારો MBTI પર્સનાલિટી ટાઇપ શોધો',
+          step2: 'કોઈ એવી વ્યક્તિ વિશે વર્ણન કરો જેને તમે હાલમાં મળ્યા હો',
+          step3: 'તમારો વાઇબ સ્કોર + તેમની સાથે કેવી રીતે વ્યવહાર કરવો',
+          start_btn: 'મારું પર્સનાલિટી ક્વિઝ શરૂ કરો →',
+          key_error: 'ચાલુ રાખવા Gemini API key નાખો.',
+          who_are_you: 'તમે કોણ છો?',
+          q_label: 'પ્રશ્ન {n} / {total}',
+          analyzing: 'તમારા જવાબોનું વિશ્લેષણ...',
+          analyzing_sub: 'ઊંડે ઊંડે વાંચી રહ્યા છીએ ✨',
+          your_type_label: 'તમારો પર્સનાલિટી ટાઇપ',
+          decode_now_btn: 'હવે કોઈને ડીકોડ કરો →',
+          decode_title: 'કોઈને ડીકોડ કરો 🔍',
+          decode_desc: 'તે કેવી રીતે બોલે, વ્યવહાર કરે — બધું લખો. AI બાકી કામ કરશે.',
+          desc_placeholder: 'તે વાતચીતમાં હંમેશા વચ્ચે બોલે છે, ખૂબ આત્મવિશ્વાસી...',
+          fq_badge1: '💬 ફોલો-અપ સવાલ 1',
+          fq_badge2: '💬 ફોલો-અપ સવાલ 2',
+          answer_placeholder: 'તમારો જવાબ...',
+          reading: 'ઊંડે ઊંડે વાંચી રહ્યા છીએ...',
+          reading_sub: 'ફોલો-અપ સવાલ તૈયાર થઈ રહ્યો છે',
+          digging: 'થોડું વધારે ઊંડે...',
+          digging_sub: 'બીજો સવાલ આવી રહ્યો છે',
+          calculating: 'તમારો વાઇબ સ્કોર ગણાઈ રહ્યો છે...',
+          almost: 'લગભગ તૈયાર ✨',
+          answer_continue: 'જવાબ આપો અને આગળ →',
+          vibe_btn: 'મારો વાઇબ ચેક →',
+          decode_btn_initial: 'તેમની પર્સનાલિટી ડીકોડ કરો →',
+          vibe_check_title: 'વાઇબ ચેક ✨',
+          you_label: 'તમે',
+          them_label: 'તેઓ',
+          why_title: 'કેમ મળો છો કે અથડાઓ છો',
+          tips_title: 'તેમની સાથે કેવી રીતે વ્યવહાર કરવો',
+          vibe_high_sub: 'તમે બંને ખૂબ સારી રીતે વાઇબ કરો છો',
+          vibe_medium_sub: 'સમજ સાથે કામ ચાલી શકે',
+          vibe_low_sub: 'ટકરાવ થઈ શકે — પણ ઉકેલ છે',
+          decode_again: 'બીજાને ડીકોડ કરો →',
+          see_type: 'ફરી તમારો ટાઇપ જુઓ',
+          err_followup: 'ફોલો-અપ સવાલ બન્યો નહીં. ફરી પ્રયાસ કરો.',
+          err_generic: 'ભૂલ આવી. API key તપાસો અને ફરી કોશિશ કરો.',
+          ai_lang: 'IMPORTANT: Write all descriptions, explanations, and tips in Gujarati script. Keep JSON keys and MBTI type codes in English.',
+          questions: [
+            { q: 'કોઈ પાર્ટીમાં જાઓ ત્યારે તમે સૌથી વધારે શું કરો?', opts: ['નવા લોકો સાથે વાત કરવામાં મજા આવે, આખી સાંજ ધૂમ મચાવો','જે મિત્રો સાથે આવ્યા હો એ જ ટોળીમાં રહો','ક્યારેક નવા, ક્યારેક જૂના — જેવો મૂડ','એક ખૂણામાં ઊભા રહીને બધું જોઈ-સમજો'] },
+            { q: 'જ્યારે કોઈ અઘરો નિર્ણય લેવો હોય, ત્યારે તમે સૌથી વધારે શેના પર આધાર રાખો?', opts: ['મારું મન જે કહે — gut feeling','ઠોસ કારણો, facts અને સારો વિચાર','એ નિર્ણય લઈને હું કેવું feel કરીશ','આ પહેલાં જે કામ આવ્યું હોય એ'] },
+            { q: 'તમારો રૂમ કે ઓફિસ સામાન્ય રીતે કેવી હોય?', opts: ['એકદમ વ્યવસ્થિત — દરેક ચીજ ઠેકાણે','થોડી ગડબડ, પણ મને ખ્યાલ છે ક્યાં શું છે','ક્યારેક સ્વચ્છ ક્યારેક ગઠ્ઠો — mood-dependent','minimal, clean, ઓછી ચીજો ઓછી ઝંઝટ'] },
+            { q: 'કોઈ મિત્ર પ્રોબ્લેમ લઈને આવે, ત્યારે તમે પહેલાં શું કરો?', opts: ['સીધો ઉકેલ આપો — આ કર, આ ન કર','ચૂપ રહીને સાંભળો, સમજો','સાથે મળીને વિચારો — logical way','હળવું કરી દો — joke, hug, ચા'] },
+            { q: 'ક્યા પ્રકારની situation પછી તમે fresh feel કરો?', opts: ['ઘણા બધા લોકો સાથે હસ્યા-ખેલ્યા પછી','કોઈ એક સાથે ઊંડી, meaningful વાત પછી','કોઈ tough problem solve કર્યા પછી','એકલા, શાંત, કોઈ disturbance નહીં'] },
+            { q: 'કંઈક ખોટું થઈ જાય ત્યારે તમારી reaction કેવી હોય?', opts: ['તરત જ analyze કરો — શું ગયું, કેમ ગયું, fix it','ઘૂંટે ઘૂંટે feel કરો, પછી ધીરે-ધીરે આગળ','કોઈ ખાસ માણસ સાથે વાત કરો','ભૂલો ને ભૂલ જ ગ્રહ — move on quickly'] },
+            { q: 'ગ્રૂપ project માં તમે naturally ક્યો role ભજવો?', opts: ['leader — plan બનાવો, decisions લો','doer — ઘૂટડો ઘૂટ કામ કરો, deliver કરો','connector — સૌ ને together રાખો','ideas person — નવા, creative solutions'] },
+            { q: 'plans વિશે તમારો attitude કેવો?', opts: ['સ્પષ્ટ plan જોઈએ — time, place, details બધું','flexible રહો — જોઈ-જોઈને ચાલો','loose plan ઠીક — ઝાઝું tie down ન કરો','plan? — spontaneous જ મજા'] }
+          ]
+        }
+      };
+
+      let currentLang = 'en';
+      let apiKey = '';
+      let userType = '';
+      let userTypeName = '';
       let currentQ = 0;
       let answers = [];
-      let followupAsked = false;
+      let decodeStage = 0;
 
-      const questions = [
-        {
-          q: "At a party, you usually...",
-          opts: [
-            "Talk to lots of new people",
-            "Stick with people you already know",
-            "Mix of both — depends on the vibe",
-            "Observe quietly from the sidelines",
-          ],
-        },
-        {
-          q: "When making a big decision, you rely on...",
-          opts: [
-            "Your gut feeling and instincts",
-            "Logic, facts and analysis",
-            "How it feels emotionally",
-            "What has worked for you before",
-          ],
-        },
-        {
-          q: "Your room or workspace is usually...",
-          opts: [
-            "Very organized — everything has a place",
-            "A bit messy but you know where things are",
-            "Changes depending on your mood",
-            "Minimal and clean at all times",
-          ],
-        },
-        {
-          q: "When a friend comes to you with a problem, you first...",
-          opts: [
-            "Give them practical advice to fix it",
-            "Just listen and show you understand",
-            "Help them think through it step by step",
-            "Crack a joke or distract them to cheer up",
-          ],
-        },
-        {
-          q: "You feel most energized after...",
-          opts: [
-            "Spending time with a big group of people",
-            "A deep one-on-one conversation",
-            "Solving a really hard problem",
-            "Having alone time to recharge",
-          ],
-        },
-        {
-          q: "When something goes wrong, you...",
-          opts: [
-            "Analyze what happened and fix it fast",
-            "Feel it deeply but eventually move on",
-            "Talk it out with someone you trust",
-            "Let it go quickly and keep moving",
-          ],
-        },
-        {
-          q: "In a group project, you naturally become...",
-          opts: [
-            "The one who leads and makes decisions",
-            "The one who executes and delivers",
-            "The one who keeps everyone connected",
-            "The creative one with the big ideas",
-          ],
-        },
-        {
-          q: "You prefer plans that are...",
-          opts: [
-            "Set in stone — you like knowing exactly what's happening",
-            "Flexible — you like going with the flow",
-            "Loosely structured but adaptable",
-            "Completely spontaneous, no plan at all",
-          ],
-        },
-      ];
+      function t(key) {
+        return (langs[currentLang] && langs[currentLang][key] !== undefined)
+          ? langs[currentLang][key]
+          : (langs.en[key] || key);
+      }
+
+      function setLang(lang) {
+        if (!langs[lang]) return;
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        applyLang();
+        if (document.getElementById('screen-1').classList.contains('active')) renderQuestion();
+      }
+
+      function applyLang() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+        });
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+      }
 
       function startApp() {
-        const key = document.getElementById("api-key").value.trim();
+        const key = document.getElementById('api-key').value.trim();
+        const errEl = document.getElementById('key-error');
         if (!key) {
-          document.getElementById("key-error").style.display = "block";
+          errEl.style.display = 'block';
+          errEl.style.visibility = 'visible';
+          errEl.textContent = t('key_error');
           return;
         }
         apiKey = key;
-        document.getElementById("key-error").style.display = "none";
+        errEl.style.display = 'block';
+        errEl.style.visibility = 'hidden';
         currentQ = 0;
         answers = [];
-        goToScreen("screen-1");
+        goToScreen('screen-1');
         renderQuestion();
       }
 
       function renderQuestion() {
-        const total = questions.length;
-        const bar = document.getElementById("progress-bar");
-        bar.innerHTML = questions
-          .map(
-            (_, i) =>
-              `<div class="progress-dot ${i < currentQ ? "done" : i === currentQ ? "active" : ""}"></div>`,
-          )
-          .join("");
-        document.getElementById("q-num").textContent =
-          `Question ${currentQ + 1} of ${total}`;
-        document.getElementById("q-text").textContent = questions[currentQ].q;
-        const opts = document.getElementById("q-options");
-        opts.innerHTML = questions[currentQ].opts
-          .map(
-            (o, i) =>
-              `<button class="option-btn" onclick="selectOption(${i})">${o}</button>`,
-          )
-          .join("");
+        const qs = langs[currentLang].questions;
+        const total = qs.length;
+        const track = document.getElementById('progress-track');
+        track.innerHTML = qs.map((_, i) =>
+          `<div class="progress-seg ${i < currentQ ? 'done' : i === currentQ ? 'active' : ''}"></div>`
+        ).join('');
+        document.getElementById('progress-label').textContent =
+          t('q_label').replace('{n}', currentQ + 1).replace('{total}', total);
+        document.getElementById('q-text').textContent = qs[currentQ].q;
+        const opts = document.getElementById('q-options');
+        opts.innerHTML = qs[currentQ].opts.map((o, i) =>
+          `<button class="option-btn" onclick="selectOption(${i})"><span>${o}</span></button>`
+        ).join('');
       }
 
       function selectOption(i) {
-        answers.push({
-          q: questions[currentQ].q,
-          a: questions[currentQ].opts[i],
-        });
+        const qs = langs[currentLang].questions;
+        answers.push({ q: qs[currentQ].q, a: qs[currentQ].opts[i] });
         currentQ++;
-        if (currentQ < questions.length) {
+        if (currentQ < langs[currentLang].questions.length) {
           renderQuestion();
         } else {
-          goToScreen("screen-1b");
+          goToScreen('screen-1b');
           analyzePersonality();
         }
       }
 
       async function analyzePersonality() {
-        document.getElementById("result-loading").style.display = "block";
-        document.getElementById("result-content").style.display = "none";
-        document.getElementById("result-error").style.display = "none";
+        const loadEl = document.getElementById('result-loading');
+        const contEl = document.getElementById('result-content');
+        const errEl  = document.getElementById('result-error');
+        loadEl.style.display = 'flex';
+        contEl.style.display = 'none';
+        errEl.style.display = 'none';
 
-        const prompt = `Based on these quiz answers, determine the person's MBTI personality type.
+        const langNote = currentLang === 'hi' ? 'CRITICAL: Write name and description entirely in Hindi Devanagari script. No English.' : currentLang === 'gu' ? 'CRITICAL: Write name and description entirely in Gujarati script. No English.' : '';
+        const prompt = `You are an expert MBTI personality analyst. Based on these 8 quiz answers, determine the person's MBTI personality type.
 
-Answers:
-${answers.map((a) => `Q: ${a.q}\nA: ${a.a}`).join("\n\n")}
+Quiz answers:
+${answers.map(a => `Q: ${a.q}\nA: ${a.a}`).join('\n\n')}
 
-Respond ONLY with valid JSON in this exact format, no extra text, no markdown, no backticks:
-{"type":"XXXX","name":"The [Nickname]","description":"Three sentences describing this personality type in a warm, relatable, and insightful way. Make it feel personal and accurate."}`;
+${langNote}
+Respond ONLY with valid JSON in this exact format — no markdown, no backticks, no extra text:
+{"type":"XXXX","name":"The [Archetype Name]","description":"Sentence 1 about this type's core energy and vibe. Sentence 2 about their strengths and how they show up in relationships and work. Sentence 3 about what makes them unique and what they need to thrive."}`;
 
         try {
-          const res = await callClaude(prompt);
-          const clean = res.replace(/```json|```/g, "").trim();
-          const data = JSON.parse(clean);
+          const res = await callAI(prompt);
+          const data = parseJSON(res);
           userType = data.type;
           userTypeName = data.name;
-          document.getElementById("your-type-badge").textContent = data.type;
-          document.getElementById("your-type-name").textContent = data.name;
-          document.getElementById("your-type-desc").textContent =
-            data.description;
-          document.getElementById("your-type-s3").textContent = data.type;
-          document.getElementById("result-loading").style.display = "none";
-          document.getElementById("result-content").style.display = "block";
+          document.getElementById('your-type-badge').textContent = data.type;
+          document.getElementById('your-type-name').textContent = data.name;
+          document.getElementById('your-type-desc').textContent = data.description;
+          document.getElementById('your-type-s3').textContent = data.type;
+          loadEl.style.display = 'none';
+          contEl.style.display = 'block';
         } catch (e) {
-          document.getElementById("result-loading").style.display = "none";
-          document.getElementById("result-error").style.display = "block";
-          document.getElementById("result-error").textContent =
-            "Something went wrong. Check your API key and refresh the page to try again.";
+          loadEl.style.display = 'none';
+          errEl.style.display = 'block';
+          errEl.textContent = 'Error: ' + (e.message || t('err_generic'));
         }
       }
 
-      async function decodePersonality() {
-        const desc = document.getElementById("person-desc").value.trim();
+      async function decodeStep() {
+        const desc = document.getElementById('person-desc').value.trim();
         if (!desc) return;
 
-        if (!followupAsked) {
-          document.getElementById("decode-btn").style.display = "none";
-          document.getElementById("decode-error").style.display = "none";
-          document.getElementById("decode-loading").style.display = "block";
-          document.getElementById("decode-loading-text").textContent =
-            "Reading between the lines...";
+        const btnEl    = document.getElementById('decode-btn');
+        const loadEl   = document.getElementById('decode-loading');
+        const errEl    = document.getElementById('decode-error');
+        const loadText = document.getElementById('decode-loading-text');
+        const loadSub  = document.getElementById('decode-loading-sub');
 
-          const followupPrompt = `Someone described a person they know: "${desc}"
+        errEl.style.display = 'none';
 
-Ask ONE short follow-up question (max 12 words) to better understand this person's personality. Just the question, nothing else, no punctuation at the end.`;
+        if (decodeStage === 0) {
+          btnEl.style.display = 'none';
+          loadEl.style.display = 'flex';
+          loadText.textContent = t('reading');
+          loadSub.textContent = t('reading_sub');
+
+          const fq1Prompt = `Someone described a person they know: "${desc}"
+To better understand this person's personality type, ask ONE short, insightful follow-up question (under 15 words). Return ONLY the question, no punctuation at the very end, no quotes.`;
 
           try {
-            const fq = await callClaude(followupPrompt);
-            document.getElementById("decode-loading").style.display = "none";
-            document.getElementById("followup-q").textContent = fq.trim();
-            document.getElementById("followup-area").style.display = "block";
-            document.getElementById("decode-btn").style.display = "block";
-            document.getElementById("decode-btn").textContent =
-              "get my vibe check \u203a";
-            followupAsked = true;
+            const fq1 = await callAI(fq1Prompt);
+            document.getElementById('followup-1-q').textContent = fq1.trim().replace(/[?.!]+$/, '') + '?';
+            document.getElementById('followup-1-block').style.display = 'block';
+            loadEl.style.display = 'none';
+            btnEl.style.display = 'block';
+            btnEl.textContent = t('answer_continue');
+            decodeStage = 1;
           } catch (e) {
-            document.getElementById("decode-loading").style.display = "none";
-            document.getElementById("decode-btn").style.display = "block";
-            followupAsked = true;
-            decodePersonality();
+            loadEl.style.display = 'none';
+            btnEl.style.display = 'block';
+            errEl.style.display = 'block';
+            errEl.textContent = 'Error: ' + (e.message || t('err_followup'));
           }
           return;
         }
 
-        document.getElementById("decode-btn").style.display = "none";
-        document.getElementById("decode-error").style.display = "none";
-        document.getElementById("decode-loading").style.display = "block";
-        document.getElementById("decode-loading-text").textContent =
-          "Calculating your vibe score...";
+        if (decodeStage === 1) {
+          const a1 = document.getElementById('followup-1-a').value.trim();
+          btnEl.style.display = 'none';
+          loadEl.style.display = 'flex';
+          loadText.textContent = t('digging');
+          loadSub.textContent = t('digging_sub');
 
-        const followupA = document.getElementById("followup-a").value.trim();
-        const fullDesc =
-          desc + (followupA ? ` Additional context: ${followupA}` : "");
+          const fq2Prompt = `Someone described a person: "${desc}"
+Follow-up Q: ${document.getElementById('followup-1-q').textContent}
+Their answer: "${a1 || '(no answer given)'}"
+Now ask a SECOND, different follow-up question to clarify another aspect of this person's personality (under 15 words). Return ONLY the question, no punctuation at the very end.`;
 
-        const prompt = `You are a personality psychology expert. Based on this description, determine the person's likely MBTI type and their compatibility with a ${userType} (${userTypeName}).
+          try {
+            const fq2 = await callAI(fq2Prompt);
+            document.getElementById('followup-2-q').textContent = fq2.trim().replace(/[?.!]+$/, '') + '?';
+            document.getElementById('followup-2-block').style.display = 'block';
+            loadEl.style.display = 'none';
+            btnEl.style.display = 'block';
+            btnEl.textContent = t('vibe_btn');
+            decodeStage = 2;
+          } catch (e) {
+            loadEl.style.display = 'none';
+            btnEl.style.display = 'block';
+            errEl.style.display = 'block';
+            errEl.textContent = 'Error: ' + (e.message || t('err_followup'));
+          }
+          return;
+        }
 
-Description: "${fullDesc}"
+        if (decodeStage === 2) {
+          const a1 = document.getElementById('followup-1-a').value.trim();
+          const a2 = document.getElementById('followup-2-a').value.trim();
+          const fq1 = document.getElementById('followup-1-q').textContent;
+          const fq2 = document.getElementById('followup-2-q').textContent;
 
-Respond ONLY with valid JSON in this exact format, no extra text, no markdown, no backticks:
+          btnEl.style.display = 'none';
+          loadEl.style.display = 'flex';
+          loadText.textContent = t('calculating');
+          loadSub.textContent = t('almost');
+
+          const fullContext = `Initial description: "${desc}"
+Follow-up Q1: ${fq1}
+Answer: "${a1 || '(no answer)'}"
+Follow-up Q2: ${fq2}
+Answer: "${a2 || '(no answer)'}"`;
+
+          const langNote2 = currentLang === "hi" ? "CRITICAL: You MUST write ALL why sentences and ALL tips entirely in Hindi (Devanagari script). Do NOT use English for why or tips fields." : currentLang === "gu" ? "CRITICAL: You MUST write ALL why sentences and ALL tips entirely in Gujarati script. Do NOT use English for why or tips fields." : "";
+          const prompt = `You are an expert MBTI personality psychologist. Analyze this description and determine the person's likely MBTI type. Then assess their compatibility with a ${userType} (${userTypeName}).
+
+${fullContext}
+
+${langNote2}
+Respond ONLY with valid JSON in this exact format — no markdown, no backticks, no extra text:
 {
   "type": "XXXX",
   "vibe": "High Vibe",
   "vibeLevel": "high",
-  "why": "Two specific sentences explaining exactly why a ${userType} and this type click or clash, based on their core traits.",
-  "tips": ["Specific tip 1 on how to connect with this person.", "Specific tip 2 on what to avoid with this person.", "Specific tip 3 on handling disagreements with this person."]
+  "why": ["One sentence about the first key dynamic between ${userType} and this type.", "One sentence about the second dynamic — where they complement or challenge each other.", "One sentence about the overall energy of this pairing."],
+  "tips": ["Specific, actionable tip on how to connect better with this type.", "Specific tip on what to avoid or watch out for with this person.", "Specific tip on how to navigate disagreements or tension."]
 }
+Rules: vibeLevel must be exactly one of: "high", "medium", "low". vibe must be exactly one of: "High Vibe", "Medium Vibe", "Low Vibe". why must be array of exactly 3 sentences. tips must be array of exactly 3 items.`;
 
-vibeLevel must be exactly one of: "high", "medium", "low"
-vibe must be exactly one of: "High Vibe", "Medium Vibe", "Low Vibe"`;
+          try {
+            const res = await callAI(prompt);
+            const data = parseJSON(res);
 
-        try {
-          const res = await callClaude(prompt);
-          const clean = res.replace(/```json|```/g, "").trim();
-          const data = JSON.parse(clean);
-          document.getElementById("their-type-s3").textContent = data.type;
-          const meter = document.getElementById("vibe-meter");
-          meter.className = `vibe-meter vibe-${data.vibeLevel}`;
-          document.getElementById("vibe-score-text").textContent = data.vibe;
-          const sublabels = {
-            high: "You two will get along really well",
-            medium: "You can make it work with some effort",
-            low: "You may clash — but here's how to handle it",
-          };
-          document.getElementById("vibe-sublabel-text").textContent =
-            sublabels[data.vibeLevel];
-          document.getElementById("why-text").textContent = data.why;
-          document.getElementById("tips-list").innerHTML = data.tips
-            .map(
-              (t) =>
-                `<div class="advice-item"><div class="advice-dot"></div><div>${t}</div></div>`,
-            )
-            .join("");
-          document.getElementById("decode-loading").style.display = "none";
-          goToScreen("screen-3");
-        } catch (e) {
-          document.getElementById("decode-loading").style.display = "none";
-          document.getElementById("decode-btn").style.display = "block";
-          document.getElementById("decode-error").style.display = "block";
-          document.getElementById("decode-error").textContent =
-            "Something went wrong. Please check your API key or try again.";
+            document.getElementById('their-type-s3').textContent = data.type;
+            const meter = document.getElementById('vibe-meter');
+            meter.className = `vibe-meter vibe-${data.vibeLevel}`;
+
+            const emojis = { high: '🟢', medium: '🟡', low: '🔴' };
+            const sublabels = { high: t('vibe_high_sub'), medium: t('vibe_medium_sub'), low: t('vibe_low_sub') };
+            document.getElementById('vibe-emoji').textContent = emojis[data.vibeLevel];
+            document.getElementById('vibe-score-text').textContent = data.vibe;
+            document.getElementById('vibe-sublabel-text').textContent = sublabels[data.vibeLevel];
+
+            const whyLines = Array.isArray(data.why) ? data.why : data.why.split(/\. /).filter(Boolean);
+            document.getElementById('why-lines').innerHTML = whyLines
+              .map(line => `<div class="why-line"><div class="why-dot"></div><div>${line.trim()}</div></div>`)
+              .join('');
+
+            const tips = Array.isArray(data.tips) ? data.tips : [data.tips];
+            document.getElementById('tips-list').innerHTML = tips
+              .map((tip, i) => `<div class="tip-item"><div class="tip-num">${i + 1}.</div><div>${tip}</div></div>`)
+              .join('');
+
+            loadEl.style.display = 'none';
+            decodeStage = 3;
+            goToScreen('screen-3');
+          } catch (e) {
+            loadEl.style.display = 'none';
+            btnEl.style.display = 'block';
+            errEl.style.display = 'block';
+            errEl.textContent = 'Error: ' + (e.message || t('err_generic'));
+          }
         }
       }
 
-      async function callClaude(prompt) {
-        const response = await fetch("https://api.anthropic.com/v1/messages", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": apiKey,
-            "anthropic-version": "2023-06-01",
-            "anthropic-dangerous-direct-browser-access": "true",
-          },
-          body: JSON.stringify({
-            model: "claude-sonnet-4-20250514",
-            max_tokens: 1000,
-            messages: [{ role: "user", content: prompt }],
-          }),
-        });
+      /* ── GEMINI API CALL (replaces Anthropic) ── */
+      async function callAI(prompt) {
+        let response;
+        try {
+          response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+              })
+            }
+          );
+        } catch (netErr) {
+          throw new Error('Network error — check your internet connection. (' + netErr.message + ')');
+        }
         const data = await response.json();
-        if (data.error) throw new Error(data.error.message);
-        return data.content[0].text;
+        if (!response.ok || data.error) {
+          const msg = data.error?.message || ('HTTP ' + response.status);
+          throw new Error(msg);
+        }
+        if (!data.candidates || !data.candidates[0]) {
+          throw new Error('No response from Gemini. Try again.');
+        }
+        return data.candidates[0].content.parts[0].text;
+      }
+
+      function parseJSON(str) {
+        const clean = str.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+        try { return JSON.parse(clean); }
+        catch {
+          const match = clean.match(/\{[\s\S]*\}/);
+          if (match) return JSON.parse(match[0]);
+          throw new Error('Could not parse AI response. Please try again.');
+        }
       }
 
       function goToScreen(id) {
-        document
-          .querySelectorAll(".screen")
-          .forEach((s) => s.classList.remove("active"));
-        document.getElementById(id).classList.add("active");
-        window.scrollTo(0, 0);
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const el = document.getElementById(id);
+        el.classList.remove('active');
+        void el.offsetWidth;
+        el.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function tryAgain() {
-        followupAsked = false;
-        document.getElementById("person-desc").value = "";
-        document.getElementById("followup-a").value = "";
-        document.getElementById("followup-area").style.display = "none";
-        document.getElementById("decode-btn").style.display = "block";
-        document.getElementById("decode-btn").textContent =
-          "decode their personality \u203a";
-        document.getElementById("decode-error").style.display = "none";
-        goToScreen("screen-2");
+        decodeStage = 0;
+        document.getElementById('person-desc').value = '';
+        document.getElementById('followup-1-a').value = '';
+        document.getElementById('followup-2-a').value = '';
+        document.getElementById('followup-1-block').style.display = 'none';
+        document.getElementById('followup-2-block').style.display = 'none';
+        document.getElementById('decode-btn').style.display = 'block';
+        document.getElementById('decode-btn').textContent = t('decode_btn_initial');
+        document.getElementById('decode-error').style.display = 'none';
+        document.getElementById('decode-loading').style.display = 'none';
+        goToScreen('screen-2');
       }
     </script>
   </body>
