@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TypeTribe — Discover Your Type. Decode Others.</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f5f4ff;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+      .app {
+        width: 100%;
+        max-width: 480px;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.active {
+        display: block;
+      }
+      .logo {
+        text-align: center;
+        padding: 1.5rem 0 1.5rem;
+      }
+      .logo h1 {
+        font-size: 32px;
+        font-weight: 600;
+        color: #3c3489;
+        letter-spacing: -0.5px;
+      }
+      .logo p {
+        font-size: 14px;
+        color: #888;
+        margin-top: 6px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #ebe9ff;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 12px rgba(127, 119, 221, 0.08);
+      }
+      .progress {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 1.5rem;
+      }
+      .progress-dot {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: #ebe9ff;
+      }
+      .progress-dot.active {
+        background: #7f77dd;
+      }
+      .progress-dot.done {
+        background: #afa9ec;
+      }
+      .question-num {
+        font-size: 12px;
+        color: #aaa;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .question-text {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 1.25rem;
+        line-height: 1.4;
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .option-btn {
+        background: #fff;
+        border: 1.5px solid #ebe9ff;
+        border-radius: 10px;
+        padding: 13px 16px;
+        font-size: 14px;
+        color: #333;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s;
+      }
+      .option-btn:hover {
+        background: #f5f4ff;
+        border-color: #7f77dd;
+        color: #3c3489;
+      }
+      .api-section {
+        margin-bottom: 1.25rem;
+      }
+      .api-section label {
+        font-size: 13px;
+        color: #666;
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      .api-section input {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid #ebe9ff;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: monospace;
+        background: #fafafa;
+        color: #333;
+        outline: none;
+        transition: border 0.15s;
+      }
+      .api-section input:focus {
+        border-color: #7f77dd;
+        background: #fff;
+      }
+      .hint {
+        font-size: 12px;
+        color: #aaa;
+        line-height: 1.6;
+        margin-top: 4px;
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 14px;
+        background: #7f77dd;
+        border: none;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition: all 0.15s;
+        letter-spacing: 0.2px;
+      }
+      .btn-primary:hover {
+        background: #6c64cc;
+      }
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-secondary {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 1.5px solid #ebe9ff;
+        border-radius: 10px;
+        color: #666;
+        font-size: 14px;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: all 0.15s;
+      }
+      .btn-secondary:hover {
+        border-color: #7f77dd;
+        color: #3c3489;
+      }
+      .result-type {
+        text-align: center;
+        padding: 1.5rem;
+        background: #f5f4ff;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+      }
+      .type-badge {
+        font-size: 40px;
+        font-weight: 700;
+        color: #3c3489;
+        letter-spacing: 3px;
+      }
+      .type-name {
+        font-size: 16px;
+        color: #7f77dd;
+        margin-top: 4px;
+        font-weight: 500;
+      }
+      .result-desc {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.75;
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px 14px;
+        border: 1.5px solid #ebe9ff;
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: inherit;
+        color: #333;
+        background: #fafafa;
+        resize: vertical;
+        line-height: 1.6;
+        outline: none;
+        transition: border 0.15s;
+      }
+      textarea:focus {
+        border-color: #7f77dd;
+        background: #fff;
+      }
+      .followup-box {
+        background: #f5f4ff;
+        border-left: 3px solid #7f77dd;
+        border-radius: 0 10px 10px 0;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #3c3489;
+        line-height: 1.6;
+      }
+      .vibe-meter {
+        text-align: center;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+      }
+      .vibe-high {
+        background: #eaf3de;
+      }
+      .vibe-medium {
+        background: #faeeda;
+      }
+      .vibe-low {
+        background: #fcebeb;
+      }
+      .vibe-score {
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .vibe-high .vibe-score {
+        color: #3b6d11;
+      }
+      .vibe-medium .vibe-score {
+        color: #854f0b;
+      }
+      .vibe-low .vibe-score {
+        color: #a32d2d;
+      }
+      .vibe-sublabel {
+        font-size: 13px;
+        margin-top: 5px;
+      }
+      .vibe-high .vibe-sublabel {
+        color: #639922;
+      }
+      .vibe-medium .vibe-sublabel {
+        color: #ba7517;
+      }
+      .vibe-low .vibe-sublabel {
+        color: #e24b4a;
+      }
+      .types-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+      }
+      .type-pill {
+        flex: 1;
+        text-align: center;
+        background: #f5f4ff;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .type-pill .pill-label {
+        font-size: 11px;
+        color: #7f77dd;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+      }
+      .type-pill .pill-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: #3c3489;
+        margin-top: 4px;
+      }
+      .vs-text {
+        font-size: 16px;
+        color: #aaa;
+        font-weight: 600;
+      }
+      .section-label {
+        font-size: 11px;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .why-section {
+        margin-bottom: 1.25rem;
+      }
+      .advice-item {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #444;
+        line-height: 1.6;
+      }
+      .advice-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #7f77dd;
+        margin-top: 7px;
+        flex-shrink: 0;
+      }
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: #aaa;
+        font-size: 14px;
+      }
+      .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ebe9ff;
+        border-top-color: #7f77dd;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 8px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .error-box {
+        background: #fcebeb;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 13px;
+        color: #a32d2d;
+        margin-top: 10px;
+        line-height: 1.5;
+      }
+      .welcome-emoji {
+        font-size: 40px;
+        text-align: center;
+        margin-bottom: 1rem;
+      }
+      .welcome-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+      .welcome-desc {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+      }
+      .step-list {
+        margin-bottom: 1.5rem;
+      }
+      .step-item {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #444;
+      }
+      .step-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #7f77dd;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #f0efff;
+        margin: 1.25rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="logo">
+        <h1>TypeTribe</h1>
+        <p>discover your type. decode others.</p>
+      </div>
+
+      <!-- Screen 0: Welcome + API Key -->
+      <div class="screen active" id="screen-0">
+        <div class="card">
+          <div class="welcome-emoji">&#128161;</div>
+          <p class="welcome-title">Welcome to TypeTribe</p>
+          <p class="welcome-desc">
+            Find out your personality type, decode the people around you, and
+            see if your vibes match — powered by AI.
+          </p>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>Take a short quiz to find your personality type</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>Describe someone you know or recently met</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>Get your vibe score + tips on how to deal with them</div>
+            </div>
+          </div>
+          <hr />
+          <div class="api-section">
+            <label>Your Anthropic API Key</label>
+            <input
+              type="password"
+              id="api-key"
+              placeholder="sk-ant-api03-..."
+            />
+            <p class="hint">
+              Get your free key at console.anthropic.com &mdash; needed to power
+              the AI features.
+            </p>
+          </div>
+          <button class="btn-primary" onclick="startApp()">
+            Start my personality quiz &rsaquo;
+          </button>
+          <div id="key-error" class="error-box" style="display: none">
+            Please enter your Anthropic API key to continue.
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 1: Quiz -->
+      <div class="screen" id="screen-1">
+        <div class="card">
+          <div class="progress" id="progress-bar"></div>
+          <div class="question-num" id="q-num"></div>
+          <div class="question-text" id="q-text"></div>
+          <div class="options" id="q-options"></div>
+        </div>
+      </div>
+
+      <!-- Screen 1b: Your Result -->
+      <div class="screen" id="screen-1b">
+        <div class="card">
+          <div id="result-loading" class="loading">
+            <div class="spinner"></div>
+            <div>Analyzing your personality...</div>
+          </div>
+          <div id="result-content" style="display: none">
+            <p class="section-label">your personality type</p>
+            <div class="result-type">
+              <div class="type-badge" id="your-type-badge"></div>
+              <div class="type-name" id="your-type-name"></div>
+            </div>
+            <p class="result-desc" id="your-type-desc"></p>
+            <button class="btn-primary" onclick="goToScreen('screen-2')">
+              now decode someone &rsaquo;
+            </button>
+          </div>
+          <div id="result-error" class="error-box" style="display: none"></div>
+        </div>
+      </div>
+
+      <!-- Screen 2: Describe Someone -->
+      <div class="screen" id="screen-2">
+        <div class="card">
+          <p class="section-label">describe someone you met</p>
+          <p
+            style="
+              font-size: 14px;
+              color: #666;
+              margin-bottom: 12px;
+              line-height: 1.7;
+            "
+          >
+            How do they talk? How do they behave? How did your interaction go?
+            Just write naturally.
+          </p>
+          <textarea
+            id="person-desc"
+            placeholder="e.g. She's super confident, always takes charge in meetings, gets impatient when things move slow, doesn't really open up emotionally but is very driven..."
+          ></textarea>
+
+          <div id="followup-area" style="display: none; margin-top: 1rem">
+            <div class="followup-box" id="followup-q"></div>
+            <textarea
+              id="followup-a"
+              placeholder="Your answer..."
+              style="min-height: 80px"
+            ></textarea>
+          </div>
+
+          <button
+            class="btn-primary"
+            id="decode-btn"
+            onclick="decodePersonality()"
+          >
+            decode their personality &rsaquo;
+          </button>
+          <div id="decode-loading" class="loading" style="display: none">
+            <div class="spinner"></div>
+            <div id="decode-loading-text">Thinking...</div>
+          </div>
+          <div id="decode-error" class="error-box" style="display: none"></div>
+        </div>
+      </div>
+
+      <!-- Screen 3: Vibe Check Result -->
+      <div class="screen" id="screen-3">
+        <div class="card">
+          <div class="types-row">
+            <div class="type-pill">
+              <div class="pill-label">you</div>
+              <div class="pill-value" id="your-type-s3"></div>
+            </div>
+            <div class="vs-text">vs</div>
+            <div class="type-pill">
+              <div class="pill-label">them</div>
+              <div class="pill-value" id="their-type-s3"></div>
+            </div>
+          </div>
+
+          <div class="vibe-meter" id="vibe-meter">
+            <div class="vibe-score" id="vibe-score-text"></div>
+            <div class="vibe-sublabel" id="vibe-sublabel-text"></div>
+          </div>
+
+          <div class="why-section">
+            <p class="section-label">why you click or clash</p>
+            <p class="result-desc" id="why-text"></p>
+          </div>
+
+          <div style="margin-bottom: 1.25rem">
+            <p class="section-label">how to deal with them</p>
+            <div id="tips-list"></div>
+          </div>
+
+          <button class="btn-primary" onclick="tryAgain()">
+            decode someone else &rsaquo;
+          </button>
+          <button class="btn-secondary" onclick="goToScreen('screen-1b')">
+            see your type again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let apiKey = "";
+      let userType = "";
+      let userTypeName = "";
+      let currentQ = 0;
+      let answers = [];
+      let followupAsked = false;
+
+      const questions = [
+        {
+          q: "At a party, you usually...",
+          opts: [
+            "Talk to lots of new people",
+            "Stick with people you already know",
+            "Mix of both — depends on the vibe",
+            "Observe quietly from the sidelines",
+          ],
+        },
+        {
+          q: "When making a big decision, you rely on...",
+          opts: [
+            "Your gut feeling and instincts",
+            "Logic, facts and analysis",
+            "How it feels emotionally",
+            "What has worked for you before",
+          ],
+        },
+        {
+          q: "Your room or workspace is usually...",
+          opts: [
+            "Very organized — everything has a place",
+            "A bit messy but you know where things are",
+            "Changes depending on your mood",
+            "Minimal and clean at all times",
+          ],
+        },
+        {
+          q: "When a friend comes to you with a problem, you first...",
+          opts: [
+            "Give them practical advice to fix it",
+            "Just listen and show you understand",
+            "Help them think through it step by step",
+            "Crack a joke or distract them to cheer up",
+          ],
+        },
+        {
+          q: "You feel most energized after...",
+          opts: [
+            "Spending time with a big group of people",
+            "A deep one-on-one conversation",
+            "Solving a really hard problem",
+            "Having alone time to recharge",
+          ],
+        },
+        {
+          q: "When something goes wrong, you...",
+          opts: [
+            "Analyze what happened and fix it fast",
+            "Feel it deeply but eventually move on",
+            "Talk it out with someone you trust",
+            "Let it go quickly and keep moving",
+          ],
+        },
+        {
+          q: "In a group project, you naturally become...",
+          opts: [
+            "The one who leads and makes decisions",
+            "The one who executes and delivers",
+            "The one who keeps everyone connected",
+            "The creative one with the big ideas",
+          ],
+        },
+        {
+          q: "You prefer plans that are...",
+          opts: [
+            "Set in stone — you like knowing exactly what's happening",
+            "Flexible — you like going with the flow",
+            "Loosely structured but adaptable",
+            "Completely spontaneous, no plan at all",
+          ],
+        },
+      ];
+
+      function startApp() {
+        const key = document.getElementById("api-key").value.trim();
+        if (!key) {
+          document.getElementById("key-error").style.display = "block";
+          return;
+        }
+        apiKey = key;
+        document.getElementById("key-error").style.display = "none";
+        currentQ = 0;
+        answers = [];
+        goToScreen("screen-1");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const total = questions.length;
+        const bar = document.getElementById("progress-bar");
+        bar.innerHTML = questions
+          .map(
+            (_, i) =>
+              `<div class="progress-dot ${i < currentQ ? "done" : i === currentQ ? "active" : ""}"></div>`,
+          )
+          .join("");
+        document.getElementById("q-num").textContent =
+          `Question ${currentQ + 1} of ${total}`;
+        document.getElementById("q-text").textContent = questions[currentQ].q;
+        const opts = document.getElementById("q-options");
+        opts.innerHTML = questions[currentQ].opts
+          .map(
+            (o, i) =>
+              `<button class="option-btn" onclick="selectOption(${i})">${o}</button>`,
+          )
+          .join("");
+      }
+
+      function selectOption(i) {
+        answers.push({
+          q: questions[currentQ].q,
+          a: questions[currentQ].opts[i],
+        });
+        currentQ++;
+        if (currentQ < questions.length) {
+          renderQuestion();
+        } else {
+          goToScreen("screen-1b");
+          analyzePersonality();
+        }
+      }
+
+      async function analyzePersonality() {
+        document.getElementById("result-loading").style.display = "block";
+        document.getElementById("result-content").style.display = "none";
+        document.getElementById("result-error").style.display = "none";
+
+        const prompt = `Based on these quiz answers, determine the person's MBTI personality type.
+
+Answers:
+${answers.map((a) => `Q: ${a.q}\nA: ${a.a}`).join("\n\n")}
+
+Respond ONLY with valid JSON in this exact format, no extra text, no markdown, no backticks:
+{"type":"XXXX","name":"The [Nickname]","description":"Three sentences describing this personality type in a warm, relatable, and insightful way. Make it feel personal and accurate."}`;
+
+        try {
+          const res = await callClaude(prompt);
+          const clean = res.replace(/```json|```/g, "").trim();
+          const data = JSON.parse(clean);
+          userType = data.type;
+          userTypeName = data.name;
+          document.getElementById("your-type-badge").textContent = data.type;
+          document.getElementById("your-type-name").textContent = data.name;
+          document.getElementById("your-type-desc").textContent =
+            data.description;
+          document.getElementById("your-type-s3").textContent = data.type;
+          document.getElementById("result-loading").style.display = "none";
+          document.getElementById("result-content").style.display = "block";
+        } catch (e) {
+          document.getElementById("result-loading").style.display = "none";
+          document.getElementById("result-error").style.display = "block";
+          document.getElementById("result-error").textContent =
+            "Something went wrong. Check your API key and refresh the page to try again.";
+        }
+      }
+
+      async function decodePersonality() {
+        const desc = document.getElementById("person-desc").value.trim();
+        if (!desc) return;
+
+        if (!followupAsked) {
+          document.getElementById("decode-btn").style.display = "none";
+          document.getElementById("decode-error").style.display = "none";
+          document.getElementById("decode-loading").style.display = "block";
+          document.getElementById("decode-loading-text").textContent =
+            "Reading between the lines...";
+
+          const followupPrompt = `Someone described a person they know: "${desc}"
+
+Ask ONE short follow-up question (max 12 words) to better understand this person's personality. Just the question, nothing else, no punctuation at the end.`;
+
+          try {
+            const fq = await callClaude(followupPrompt);
+            document.getElementById("decode-loading").style.display = "none";
+            document.getElementById("followup-q").textContent = fq.trim();
+            document.getElementById("followup-area").style.display = "block";
+            document.getElementById("decode-btn").style.display = "block";
+            document.getElementById("decode-btn").textContent =
+              "get my vibe check \u203a";
+            followupAsked = true;
+          } catch (e) {
+            document.getElementById("decode-loading").style.display = "none";
+            document.getElementById("decode-btn").style.display = "block";
+            followupAsked = true;
+            decodePersonality();
+          }
+          return;
+        }
+
+        document.getElementById("decode-btn").style.display = "none";
+        document.getElementById("decode-error").style.display = "none";
+        document.getElementById("decode-loading").style.display = "block";
+        document.getElementById("decode-loading-text").textContent =
+          "Calculating your vibe score...";
+
+        const followupA = document.getElementById("followup-a").value.trim();
+        const fullDesc =
+          desc + (followupA ? ` Additional context: ${followupA}` : "");
+
+        const prompt = `You are a personality psychology expert. Based on this description, determine the person's likely MBTI type and their compatibility with a ${userType} (${userTypeName}).
+
+Description: "${fullDesc}"
+
+Respond ONLY with valid JSON in this exact format, no extra text, no markdown, no backticks:
+{
+  "type": "XXXX",
+  "vibe": "High Vibe",
+  "vibeLevel": "high",
+  "why": "Two specific sentences explaining exactly why a ${userType} and this type click or clash, based on their core traits.",
+  "tips": ["Specific tip 1 on how to connect with this person.", "Specific tip 2 on what to avoid with this person.", "Specific tip 3 on handling disagreements with this person."]
+}
+
+vibeLevel must be exactly one of: "high", "medium", "low"
+vibe must be exactly one of: "High Vibe", "Medium Vibe", "Low Vibe"`;
+
+        try {
+          const res = await callClaude(prompt);
+          const clean = res.replace(/```json|```/g, "").trim();
+          const data = JSON.parse(clean);
+          document.getElementById("their-type-s3").textContent = data.type;
+          const meter = document.getElementById("vibe-meter");
+          meter.className = `vibe-meter vibe-${data.vibeLevel}`;
+          document.getElementById("vibe-score-text").textContent = data.vibe;
+          const sublabels = {
+            high: "You two will get along really well",
+            medium: "You can make it work with some effort",
+            low: "You may clash — but here's how to handle it",
+          };
+          document.getElementById("vibe-sublabel-text").textContent =
+            sublabels[data.vibeLevel];
+          document.getElementById("why-text").textContent = data.why;
+          document.getElementById("tips-list").innerHTML = data.tips
+            .map(
+              (t) =>
+                `<div class="advice-item"><div class="advice-dot"></div><div>${t}</div></div>`,
+            )
+            .join("");
+          document.getElementById("decode-loading").style.display = "none";
+          goToScreen("screen-3");
+        } catch (e) {
+          document.getElementById("decode-loading").style.display = "none";
+          document.getElementById("decode-btn").style.display = "block";
+          document.getElementById("decode-error").style.display = "block";
+          document.getElementById("decode-error").textContent =
+            "Something went wrong. Please check your API key or try again.";
+        }
+      }
+
+      async function callClaude(prompt) {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+            "anthropic-dangerous-direct-browser-access": "true",
+          },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 1000,
+            messages: [{ role: "user", content: prompt }],
+          }),
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+        return data.content[0].text;
+      }
+
+      function goToScreen(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function tryAgain() {
+        followupAsked = false;
+        document.getElementById("person-desc").value = "";
+        document.getElementById("followup-a").value = "";
+        document.getElementById("followup-area").style.display = "none";
+        document.getElementById("decode-btn").style.display = "block";
+        document.getElementById("decode-btn").textContent =
+          "decode their personality \u203a";
+        document.getElementById("decode-error").style.display = "none";
+        goToScreen("screen-2");
+      }
+    </script>
+  </body>
+</html>
