@@ -1,0 +1,216 @@
+.decode-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid rgba(229, 224, 249, 0.55);
+  padding: 2rem 1.75rem 2.25rem;
+  box-shadow: var(--shadow);
+  animation: fadeSlideUp 0.38s cubic-bezier(0.22, 0.68, 0, 1.1) forwards;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Section label */
+.decode-section-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--purple);
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  margin-bottom: 1rem;
+}
+
+.decode-section-dot {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+}
+
+/* Titles */
+.decode-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  letter-spacing: -0.3px;
+}
+
+.decode-desc {
+  font-size: 13.5px;
+  color: var(--ink-light);
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+
+/* Error */
+.decode-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fdecea;
+  border-left: 3px solid #d94040;
+  border-radius: var(--radius-xs);
+  padding: 11px 14px;
+  font-size: 13px;
+  color: #991c1c;
+  margin-bottom: 1rem;
+  line-height: 1.55;
+}
+
+/* Main describe textarea */
+.decode-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 13px 15px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--purple-xsoft);
+  resize: vertical;
+  line-height: 1.65;
+  outline: none;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.decode-textarea:focus {
+  border-color: var(--purple);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(124, 111, 224, 0.12);
+}
+
+.decode-textarea::placeholder {
+  color: var(--ink-light);
+  font-style: italic;
+}
+
+/* Follow-up questions */
+.followup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.followup-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.followup-q-badge {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: var(--purple);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  box-shadow: 0 2px 8px rgba(124, 111, 224, 0.35);
+}
+
+.followup-q-body {
+  flex: 1;
+}
+
+.followup-question {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.5;
+  margin-bottom: 0.6rem;
+  background: var(--purple-xsoft);
+  border-left: 3px solid var(--purple);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  padding: 10px 13px;
+}
+
+.followup-textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--purple-xsoft);
+  resize: vertical;
+  line-height: 1.6;
+  outline: none;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  display: block;
+}
+
+.followup-textarea:focus {
+  border-color: var(--purple);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(124, 111, 224, 0.1);
+}
+
+.followup-textarea::placeholder {
+  color: var(--ink-light);
+}
+
+/* Internal loading state */
+.decode-loading {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.decode-spinner-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--purple-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+}
+
+.decode-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid rgba(124, 111, 224, 0.25);
+  border-top-color: var(--purple);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.decode-loading-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+
+.decode-loading-sub {
+  font-size: 13px;
+  color: var(--ink-light);
+}
+
+@media (max-width: 480px) {
+  .decode-card { padding: 1.5rem 1.25rem; }
+  .decode-title { font-size: 17px; }
+}

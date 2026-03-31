@@ -1,0 +1,37 @@
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--purple-xsoft);
+  border-radius: var(--radius-xs);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.step-item:hover {
+  background: var(--purple-soft);
+  transform: translateX(3px);
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: var(--purple);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(124, 111, 224, 0.35);
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 14px;
+  color: var(--ink-mid);
+  line-height: 1.6;
+  padding-top: 4px;
+}
